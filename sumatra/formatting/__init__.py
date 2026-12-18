@@ -481,6 +481,39 @@ class HTMLFormatter(Formatter):
 
 
 @component
+class MarkdownFormatter(Formatter):
+    """
+    Format information about a group of Sumatra records as a Markdown table.
+    """
+    name = "markdown"
+    short_fields = ['label', 'timestamp', 'reason', 'outcome', 'tags']
+
+    @staticmethod
+    def _escape(value):
+        """Escape characters that would break a Markdown table cell."""
+        return str(value).replace("\\", "\\\\").replace("|", "\\|").replace("\r\n", "<br>").replace("\n", "<br>")
+
+    def _make_table(self, columns):
+        lines = ["| " + " | ".join(field.title() for field in columns) + " |",
+                 "| " + " | ".join("---" for field in columns) + " |"]
+        for record in self.records:
+            lines.append("| " + " | ".join(self._escape(getattr(record, field))
+                                           for field in columns) + " |")
+        return "\n".join(lines)
+
+    def short(self):
+        """Return a Markdown table with the main fields of each record."""
+        return self._make_table(self.short_fields)
+
+    def long(self):
+        """Return a Markdown table with all the fields of each record."""
+        return self._make_table(fields)
+
+    def table(self):
+        return self.long()
+
+
+@component
 class LaTeXFormatter(Formatter):
     name = "latex"
     SUBSTITUTIONS = (

@@ -14,7 +14,8 @@ from xml.etree import ElementTree
 from sumatra.records import Record
 from sumatra.formatting import (Formatter, TextFormatter, HTMLFormatter,
                                 TextDiffFormatter, get_formatter,
-                                ShellFormatter, LaTeXFormatter)
+                                ShellFormatter, LaTeXFormatter,
+                                MarkdownFormatter)
 from sumatra.core import run, TIMESTAMP_FORMAT
 from sumatra.programs import get_executable
 
@@ -235,6 +236,37 @@ class TestHTMLFormatter(unittest.TestCase):
         doc = ElementTree.fromstring(hf1.table())
         self.assertEqual(doc.tag, 'table')
         self.assertEqual(len(doc.findall("tr")), 3)
+
+
+class TestMarkdownFormatter(unittest.TestCase):
+
+    def setUp(self):
+        self.record_list = [MockRecord(), MockRecord()]
+
+    def test__short__should_return_a_markdown_table(self):
+        lines = MarkdownFormatter(self.record_list).short().split("\n")
+        self.assertEqual(len(lines), 4)  # header, separator, 2 records
+        self.assertEqual(lines[0], "| Label | Timestamp | Reason | Outcome | Tags |")
+        self.assertEqual(lines[1], "| --- | --- | --- | --- | --- |")
+        self.assertIn(self.record_list[0].label, lines[2])
+
+    def test__long_and_table__should_include_all_fields(self):
+        mf = MarkdownFormatter(self.record_list)
+        self.assertEqual(mf.long(), mf.table())
+        lines = mf.table().split("\n")
+        self.assertEqual(len(lines), 4)
+        self.assertEqual(lines[0].count("|"), len(lines[2].replace("\\|", "").split("|")) - 1)
+        self.assertTrue(lines[0].startswith("| Label | Timestamp |"))
+
+    def test__special_characters__should_be_escaped(self):
+        record = MockRecord()
+        record.reason = "a|b\nc"
+        output = MarkdownFormatter([record]).short()
+        self.assertIn("a\\|b<br>c", output)
+        self.assertEqual(len(output.split("\n")), 3)
+
+    def test__get_formatter__should_find_markdown(self):
+        self.assertIs(get_formatter("markdown"), MarkdownFormatter)
 
 
 class TestTextDiffFormatter(unittest.TestCase):
