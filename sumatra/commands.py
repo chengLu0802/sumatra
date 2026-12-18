@@ -454,9 +454,9 @@ def list(argv):  # add 'report' and 'log' as aliases
                         help="prints full information for each record"),
     parser.add_argument('-T', '--table', action="store_const", const="table",
                         dest="mode", help="prints information in tab-separated columns")
-    parser.add_argument('-f', '--format', metavar='FMT', choices=['text', 'html', 'latex', 'shell', 'json'],
+    parser.add_argument('-f', '--format', metavar='FMT', choices=['text', 'html', 'latex', 'shell', 'json', 'markdown'],
                         default='text',
-                        help="FMT can be 'text' (default), 'html', 'json', 'latex' or 'shell'.")
+                        help="FMT can be 'text' (default), 'html', 'json', 'latex', 'shell' or 'markdown'.")
     parser.add_argument('-r', '--reverse', action="store_true", dest="reverse", default=False,
                         help="list records in reverse order (default: newest first)")
     parser.add_argument('-m', '--main_file', help="filter list of records by main file")
