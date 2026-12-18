@@ -4,7 +4,7 @@ on:
     types: [opened]
   workflow_dispatch:
 
-engine: gemini
+engine: agy
 
 permissions:
   contents: read
