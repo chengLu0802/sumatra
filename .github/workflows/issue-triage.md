@@ -1,4 +1,10 @@
 ---
+network:
+  allowed:
+    - api.github.com
+    - antigravity-unleash.goog
+    - antigravity-cli-auto-updater-974169037036.us-central1.run.app
+    
 on:
   issues:
     types: [opened]
